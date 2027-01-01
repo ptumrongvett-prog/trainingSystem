@@ -7,6 +7,15 @@ interface Props {
   onSignatureChange?: (data: string) => void;
 }
 
+function paintPad(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+}
+
 export default function SignaturePad({ canvasId, width = 600, height = 140, onSignatureChange }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
@@ -14,11 +23,11 @@ export default function SignaturePad({ canvasId, width = 600, height = 140, onSi
 
   const getPos = useCallback((e: MouseEvent | TouchEvent) => {
     const canvas = canvasRef.current!;
-    const r = canvas.getBoundingClientRect();
-    const t = 'touches' in e ? e.touches[0] : e;
+    const rect = canvas.getBoundingClientRect();
+    const point = 'touches' in e ? e.touches[0] : e;
     return {
-      x: (t.clientX - r.left) * (canvas.width / r.width),
-      y: (t.clientY - r.top) * (canvas.height / r.height),
+      x: (point.clientX - rect.left) * (canvas.width / rect.width),
+      y: (point.clientY - rect.top) * (canvas.height / rect.height),
     };
   }, []);
 
@@ -26,30 +35,26 @@ export default function SignaturePad({ canvasId, width = 600, height = 140, onSi
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d')!;
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 2;
-    ctx.lineCap = 'round';
+    paintPad(ctx, canvas);
 
     const start = (e: MouseEvent | TouchEvent) => {
       e.preventDefault();
       drawing.current = true;
       hasData.current = true;
-      const p = getPos(e);
+      const pos = getPos(e);
       ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
+      ctx.moveTo(pos.x, pos.y);
     };
     const move = (e: MouseEvent | TouchEvent) => {
       if (!drawing.current) return;
       e.preventDefault();
-      const p = getPos(e);
-      ctx.lineTo(p.x, p.y);
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
       ctx.stroke();
     };
     const end = () => {
       drawing.current = false;
-      if (hasData.current && onSignatureChange) {
-        onSignatureChange(canvas.toDataURL());
-      }
+      if (hasData.current) onSignatureChange?.(canvas.toDataURL('image/png'));
     };
 
     canvas.addEventListener('mousedown', start);
@@ -74,8 +79,7 @@ export default function SignaturePad({ canvasId, width = 600, height = 140, onSi
   const clear = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d')!;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    paintPad(canvas.getContext('2d')!, canvas);
     hasData.current = false;
     onSignatureChange?.('');
   };
@@ -90,10 +94,10 @@ export default function SignaturePad({ canvasId, width = 600, height = 140, onSi
         style={{
           width: '100%', height: `${height}px`,
           border: '1.5px dashed var(--border)', borderRadius: 8,
-          background: 'rgba(255,255,255,0.02)', touchAction: 'none', cursor: 'crosshair',
+          background: '#000000', touchAction: 'none', cursor: 'crosshair',
         }}
       />
-      <button onClick={clear} style={{
+      <button type="button" onClick={clear} style={{
         marginTop: 4, fontSize: '0.72rem', color: '#f87171', background: 'none',
         border: 'none', cursor: 'pointer', fontFamily: 'inherit',
       }}>

@@ -163,7 +163,14 @@ export async function endDashboardSession(deps: {
   }
 }
 
-/** `/FN135` is the tablet form. It must keep working with no Firebase user. */
+/** Standalone FN-135 paths. Live strips a trailing slash before routing. */
+export function standaloneFn135Path(pathname: string): '/FN135' | '/FN135/reports' | null {
+  const path = pathname.replace(/\/$/, '') || '/';
+  if (path === '/FN135' || path === '/FN135/reports') return path;
+  return null;
+}
+
+/** `/FN135` and `/FN135/reports` stay usable with no Firebase user, matching Live. */
 export function dashboardRequiresSignIn(pathname: string): boolean {
-  return pathname !== '/FN135';
+  return standaloneFn135Path(pathname) == null;
 }

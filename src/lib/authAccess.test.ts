@@ -194,11 +194,13 @@ describe('sign-out', () => {
 });
 
 describe('who must sign in', () => {
-  it('leaves the FN-135 tablet path open and gates every other path', () => {
+  it('leaves the FN-135 tablet and reports paths open and gates every other path', () => {
     expect(dashboardRequiresSignIn('/FN135')).toBe(false);
+    expect(dashboardRequiresSignIn('/FN135/')).toBe(false);
+    expect(dashboardRequiresSignIn('/FN135/reports')).toBe(false);
+    expect(dashboardRequiresSignIn('/FN135/reports/')).toBe(false);
     expect(dashboardRequiresSignIn('/')).toBe(true);
     expect(dashboardRequiresSignIn('/fn135')).toBe(true);
-    expect(dashboardRequiresSignIn('/FN135/')).toBe(true);
   });
 });
 

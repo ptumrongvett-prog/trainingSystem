@@ -1,6 +1,6 @@
 # Ramko Training System
 
-Supervisor and admin sign-in uses Firebase Authentication (email and password) on project `ramko-training-system`. The menu still follows the role: administrators see the full sidebar, supervisors see the shorter one. Plant employees do not sign in. `/FN135` is unchanged.
+Supervisor and admin sign-in uses Firebase Authentication (email and password) on project `ramko-training-system`. The menu still follows the role: administrators see the full sidebar, supervisors see the shorter one. Plant employees do not sign in. `/FN135` and `/FN135/reports` stay usable with no sign-in.
 
 This repository does not enable the provider, create users, write Firestore, or deploy. Pear does the steps below.
 
@@ -58,7 +58,9 @@ Do these in the Firebase console for project **ramko-training-system**. Do not s
 
 7. Sign in on the dashboard with that email and password. The sidebar shows Administrator or Supervisor, with the same sections as before, plus the account email. Sign out and confirm the login page returns. A reload while signed in should stay signed in. A reload after sign-out should stay on the login page.
 
-8. Do not create Firebase users for people who only use the FN-135 tablet. They keep opening `/FN135` with no account.
+8. Do not create Firebase users for people who only use the FN-135 tablet. They keep opening `/FN135` and `/FN135/reports` with no account.
+
+The FN-135 Apps Script URL defaults to the Live web app. Override it with `VITE_TRAINING_GAS_URL` when needed. Master document metadata loads from the `MasterDocs` sheet tab, then `/masterDocs.json`.
 
 ## Dev-only previews
 

@@ -15,13 +15,14 @@ import ExecutiveKpiPage from './components/executive/ExecutiveKpiPage';
 import DataQualityPage from './components/quality/DataQualityPage';
 import ActionPlanPage from './components/actions/ActionPlanPage';
 import TrainerApp from './components/trainer/TrainerApp';
+import Fn135ReportsPage from './components/trainer/Fn135ReportsPage';
 import TrainingLogView from './components/trainer/TrainingLogView';
 import PartTrainingPage from './components/partTraining/PartTrainingPage';
 import EmployeeProfilePage from './components/employeeProfile/EmployeeProfilePage';
 import LoginPage, { AuthChecking } from './components/auth/LoginPage';
 import { isEmployeeProfileFixture } from './data/employeeProfileFixture';
 import { useDashboardAuth } from './hooks/useDashboardAuth';
-import { MESSAGES, dashboardRequiresSignIn } from './lib/authAccess';
+import { MESSAGES, dashboardRequiresSignIn, standaloneFn135Path } from './lib/authAccess';
 import { currentAuthFixture } from './lib/authFixture';
 import { createLocalUser } from './lib/permissions';
 import type { AppSection } from './lib/roles';
@@ -142,7 +143,14 @@ function AppContent() {
       case 'reports':
         return <ExecutiveKpiPage />;
       case 'fn135':
-        return <TrainingLogView />;
+        return (
+          <>
+            <Fn135ReportsPage embedded />
+            <div style={{ marginTop: 32 }}>
+              <TrainingLogView />
+            </div>
+          </>
+        );
       case 'partTraining':
         return <PartTrainingPage onOpenProfile={openProfile} />;
       case 'employeeProfile':
@@ -182,8 +190,16 @@ function AppContent() {
 }
 
 export default function App() {
-  // Standalone /FN135 route — full-screen tablet form (no sidebar, no Firebase sign-in)
+  // Standalone /FN135 and /FN135/reports — no sidebar, no Firebase sign-in (same as Live)
   if (!dashboardRequiresSignIn(window.location.pathname)) {
+    const path = standaloneFn135Path(window.location.pathname);
+    if (path === '/FN135/reports') {
+      return (
+        <div style={{ maxWidth: 1100, margin: '0 auto', padding: 24, minHeight: '100vh', background: 'var(--bg-primary)' }}>
+          <Fn135ReportsPage />
+        </div>
+      );
+    }
     return (
       <div style={{ maxWidth: 800, margin: '0 auto', padding: 24, minHeight: '100vh', background: 'var(--bg-primary)' }}>
         <TrainerApp />
